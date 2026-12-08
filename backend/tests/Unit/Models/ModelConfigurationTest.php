@@ -6,7 +6,7 @@ use App\Infrastructure\Persistence\Eloquent\Models\Player;
 use App\Infrastructure\Persistence\Eloquent\Models\Role;
 use App\Infrastructure\Persistence\Eloquent\Models\User;
 
-it('configura los casts y atributos ocultos esperados en el modelo User', function () {
+test('configura los casts y atributos ocultos esperados en el modelo User', function () {
     $user = new User;
 
     expect($user->getHidden())->toContain('password', 'remember_token')
@@ -16,7 +16,7 @@ it('configura los casts y atributos ocultos esperados en el modelo User', functi
         ]);
 });
 
-it('configura los casts esperados en los modelos Role, Competition, Player e ImportJob', function () {
+test('configura los casts esperados en los modelos Role, Competition, Player e ImportJob', function () {
     $role = new Role;
     $competition = new Competition;
     $player = new Player;

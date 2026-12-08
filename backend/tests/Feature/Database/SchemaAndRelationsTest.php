@@ -11,7 +11,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-it('crea todas las tablas y columnas requeridas de ACL, dominio futbolístico, colas y Passport', function () {
+test('crea todas las tablas y columnas requeridas de ACL, dominio futbolístico, colas y Passport', function () {
     expect(Schema::hasColumns('roles', ['id', 'name', 'slug', 'description', 'is_system']))->toBeTrue()
         ->and(Schema::hasColumns('permissions', ['id', 'action', 'subject', 'description']))->toBeTrue()
         ->and(Schema::hasColumns('permission_role', ['role_id', 'permission_id']))->toBeTrue()
@@ -26,7 +26,7 @@ it('crea todas las tablas y columnas requeridas de ACL, dominio futbolístico, c
         ->and(Schema::hasTable('oauth_access_tokens'))->toBeTrue();
 });
 
-it('soporta las relaciones Eloquent de ACL y dominio futbolístico incluida la relación N:M equipo-jugador', function () {
+test('soporta las relaciones Eloquent de ACL y dominio futbolístico incluida la relación N:M equipo-jugador', function () {
     $role = Role::create([
         'name' => 'Administrador',
         'slug' => 'admin',
@@ -115,7 +115,7 @@ it('soporta las relaciones Eloquent de ACL y dominio futbolístico incluida la r
         ->and($importJob->requestedBy->is($user))->toBeTrue();
 });
 
-it('exige restricciones únicas en tablas ACL y de fútbol para evitar duplicados', function () {
+test('exige restricciones únicas en tablas ACL y de fútbol para evitar duplicados', function () {
     $role = Role::create(['name' => 'Viewer', 'slug' => 'viewer', 'is_system' => true]);
     Permission::create(['action' => 'read', 'subject' => 'Team']);
     User::create([

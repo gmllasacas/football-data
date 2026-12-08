@@ -6,7 +6,7 @@ use App\Infrastructure\Persistence\Eloquent\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\Hash;
 
-it('siembra permisos, roles admin y viewer, y usuarios por defecto de forma idempotente y con contraseñas hasheadas', function () {
+test('siembra permisos, roles admin y viewer, y usuarios por defecto de forma idempotente y con contraseñas hasheadas', function () {
     $this->seed(DatabaseSeeder::class);
     $this->seed(DatabaseSeeder::class);
 
