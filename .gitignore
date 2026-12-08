@@ -1,0 +1,116 @@
+# ==============================================================================
+# Entorno y Secretos
+# ==============================================================================
+.env
+.env.*
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+
+# Claves privadas y certificados (Laravel Passport OAuth keys, TLS, etc.)
+oauth-private.key
+oauth-public.key
+backend/storage/oauth-*.key
+*.key
+*.pem
+
+# ==============================================================================
+# Base de datos local SQLite
+# ==============================================================================
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.db
+!backend/database/.gitkeep
+
+# ==============================================================================
+# Backend: PHP 8.5 / Laravel 13 / Pest / PHPUnit
+# ==============================================================================
+/vendor/
+backend/vendor/
+backend/public/build/
+backend/public/hot
+backend/bootstrap/ssr/
+backend/bootstrap/cache/*.php
+!backend/bootstrap/cache/.gitignore
+
+# Storage de Laravel (preservando archivos de control .gitignore/.gitkeep)
+backend/storage/logs/*
+!backend/storage/logs/.gitignore
+!backend/storage/logs/.gitkeep
+backend/storage/framework/cache/*
+!backend/storage/framework/cache/.gitignore
+!backend/storage/framework/cache/data/
+backend/storage/framework/cache/data/*
+!backend/storage/framework/cache/data/.gitignore
+backend/storage/framework/sessions/*
+!backend/storage/framework/sessions/.gitignore
+backend/storage/framework/testing/*
+!backend/storage/framework/testing/.gitignore
+backend/storage/framework/views/*
+!backend/storage/framework/views/.gitignore
+backend/storage/app/public/*
+!backend/storage/app/public/.gitignore
+
+# Herramientas de pruebas y análisis PHP
+.phpunit.result.cache
+.phpunit.cache/
+backend/.phpunit.result.cache
+backend/.phpunit.cache/
+backend/.pest/
+backend/build/
+composer.phar
+
+# ==============================================================================
+# Frontend: Vue 3 / Vite / TypeScript / Vuetify / Vitest / Playwright
+# ==============================================================================
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.vite/
+frontend/coverage/
+coverage/
+*.tsbuildinfo
+*.local
+
+# Pruebas E2E / Aceptación
+frontend/playwright-report/
+frontend/test-results/
+playwright-report/
+test-results/
+playwright/.cache/
+
+# ==============================================================================
+# Redis, Docker y temporales
+# ==============================================================================
+*.rdb
+dump.rdb
+.docker/
+
+# ==============================================================================
+# Logs, Sistema Operativo e IDEs
+# ==============================================================================
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ==============================================================================
+# Documentación Markdown
+# ==============================================================================
+*.md
+!README.md
