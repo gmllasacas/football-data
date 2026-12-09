@@ -1,0 +1,23 @@
+flowchart LR
+    User["Usuario (Navegador Móvil / Escritorio)"] -->|"HTTPS / HTTP"| SPA["SPA Vue 3 + TypeScript\nVuetify 3 + Pinia + CASL"]
+
+    SPA -->|"REST JSON sin /api\nBearer Token + CORS"| GatewayNginx["Nginx / Laravel 13 API (PHP 8.5)"]
+
+    subgraph Backend["Backend Laravel 13 (Hexagonal + CQRS + EDA)"]
+        GatewayNginx --> Auth["Laravel Passport\n(OAuth2 Personal Access Tokens\n+ Revocación en Logout)"]
+        Auth --> Middleware["Middlewares\nEnsureUserIsActive + CheckAbility"]
+        Middleware --> AppLayer["Application Layer\nCommands / Queries / Events"]
+        AppLayer --> Ports["Domain Ports\n(Interfaces de Repositorio,\nRateLimiter y Gateway)"]
+        Ports --> Eloquent["Eloquent ORM\nRepositorios SQLite"]
+        Ports --> RateLimiter["RedisFootballDataRateLimiter\n(Ventana atómica 10 req/min)"]
+        Ports --> ExternalAdapter["FootballDataGatewayInterface\n(HttpFootballDataGateway / Mock)"]
+        AppLayer -->|"Sin cupo (429)"| QueueJob["ImportCompetitionJob\n(Cola Redis)"]
+        QueueWorker["Worker: php artisan queue:work redis"] --> QueueJob
+        QueueJob --> Ports
+    end
+
+    Eloquent --> SQLite[("SQLite\nusers, roles, permissions,\ncompetitions, teams, players N:M,\nimport_jobs, oauth_*")]
+    RateLimiter --> Redis[("Redis (predis)\nCaché TTL + Rate Limit + Cola")]
+    AppLayer -->|"Caché /competitions"| Redis
+    QueueWorker --> Redis
+    ExternalAdapter -->|"X-Auth-Token (.env)\nMáx. 10 req/min"| FootballAPI["football-data.org API v4"]

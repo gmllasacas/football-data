@@ -1,0 +1,58 @@
+sequenceDiagram
+    actor User as Usuario / SPA Vue
+    participant API as CompetitionController
+    participant Handler as GetCompetitionDetailHandler
+    participant DB as SQLite (Eloquent)
+    participant Limiter as Redis Rate Limiter (10/min)
+    participant Queue as Redis Queue (ImportCompetitionJob)
+    participant Ext as FootballDataGateway (v4 / Mock)
+
+    User->>API: GET /competitions/{code}?refresh=bool (Bearer Token)
+    API->>Handler: handle(user, code, refresh)
+    Handler->>Handler: Validar formato código (422 si inválido)
+    Handler->>DB: findByCodeWithTeams(code)
+
+    alt Existe en BD local y refresh = false
+        DB-->>Handler: Competición + Equipos
+        Handler-->>API: 200 OK (meta.source = database)
+        API-->>User: JSON respuesta local (sin consumir cuota)
+    else Requiere importación o refresh = true
+        Handler->>Handler: Verificar permiso import:Competition (403 si viewer)
+        Handler->>Limiter: attempt("football-data:outbound", 10, 60)
+
+        alt Cupo disponible (< 10 req/min)
+            Limiter-->>Handler: allowed = true
+            Handler->>Ext: getCompetition + getCompetitionTeams
+            alt Respuesta exitosa
+                Ext-->>Handler: Datos liga, equipos y plantillas
+                Handler->>DB: Transacción N:M idempotente (updateOrCreate + syncWithoutDetaching)
+                Handler-->>API: Emitir CompetitionImported -> 200 OK (meta.source = upstream)
+                API-->>User: JSON competición importada
+            else Error de red / 5xx
+                Ext-->>Handler: ExternalServiceUnavailableException
+                alt Existe copia local previa
+                    Handler-->>API: 200 OK (meta.source = database_fallback)
+                    API-->>User: JSON copia local + upstream_warning
+                else Sin copia local
+                    Handler-->>API: 502 / 503 JSON error uniforme
+                    API-->>User: Error UPSTREAM_UNAVAILABLE
+                end
+            end
+        else Límite excedido (10 req/min agotado)
+            Limiter-->>Handler: allowed = false (retry_after)
+            Handler->>DB: Registrar import_jobs (status = queued)
+            Handler->>Queue: Dispatch ImportCompetitionJob (delay retry_after)
+            Handler->>Handler: Emitir CompetitionImportQueued
+            alt Existe copia local previa (refresh = true)
+                Handler-->>API: 200 OK (database_fallback + refresh_queued = true)
+                API-->>User: JSON copia local
+            else Sin copia local
+                Handler-->>API: 429 RATE_LIMIT_EXCEEDED + Retry-After + queued = true
+                API-->>User: Error 429 (SPA inicia polling /import-status)
+            end
+            Note over Queue,Ext: Al liberarse la ventana de 60s, el worker ejecuta el job
+            Queue->>Ext: Reintentar importación
+            Ext-->>Queue: Datos liga y plantillas
+            Queue->>DB: Persistir N:M + status = completed
+        end
+    end

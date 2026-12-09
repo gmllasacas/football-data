@@ -1,0 +1,106 @@
+erDiagram
+    ROLES ||--o{ USERS : "tiene"
+    ROLES ||--o{ PERMISSION_ROLE : "agrupa"
+    PERMISSIONS ||--o{ PERMISSION_ROLE : "asigna"
+    USERS ||--o{ OAUTH_ACCESS_TOKENS : "emite Passport"
+    USERS ||--o{ IMPORT_JOBS : "solicita"
+    COMPETITIONS ||--o{ COMPETITION_TEAM : "incluye"
+    TEAMS ||--o{ COMPETITION_TEAM : "participa"
+    TEAMS ||--o{ TEAM_PLAYER : "registra"
+    PLAYERS ||--o{ TEAM_PLAYER : "milita"
+
+    ROLES {
+        bigint id PK
+        string name
+        string slug UK
+        string description
+        boolean is_system
+    }
+
+    PERMISSIONS {
+        bigint id PK
+        string action "UK(action, subject)"
+        string subject "UK(action, subject)"
+        string description
+    }
+
+    PERMISSION_ROLE {
+        bigint role_id PK,FK
+        bigint permission_id PK,FK
+    }
+
+    USERS {
+        bigint id PK
+        string name
+        string email UK
+        string password
+        bigint role_id FK
+        boolean is_active
+    }
+
+    OAUTH_ACCESS_TOKENS {
+        string id PK
+        bigint user_id FK
+        string client_id
+        boolean revoked
+        datetime expires_at
+    }
+
+    COMPETITIONS {
+        bigint id PK
+        bigint external_id UK
+        string code UK
+        string name
+        string type
+        string area_name
+        string area_code
+        date current_season_start
+        date current_season_end
+        timestamp last_synced_at
+    }
+
+    TEAMS {
+        bigint id PK
+        bigint external_id UK
+        string name
+        string short_name
+        string tla
+        string venue
+        integer founded
+    }
+
+    COMPETITION_TEAM {
+        bigint competition_id PK,FK
+        bigint team_id PK,FK
+        string season_year
+    }
+
+    PLAYERS {
+        bigint id PK
+        bigint external_id UK
+        string name
+        string position
+        integer shirt_number
+        date date_of_birth
+        string nationality
+    }
+
+    TEAM_PLAYER {
+        bigint id PK
+        bigint team_id FK "UK(team_id, player_id)"
+        bigint player_id FK "UK(team_id, player_id)"
+        string position
+        integer shirt_number
+        timestamp synced_at
+    }
+
+    IMPORT_JOBS {
+        bigint id PK
+        string competition_code
+        bigint requested_by_user_id FK
+        string status
+        integer attempts
+        text error_message
+        timestamp available_at
+        timestamp finished_at
+    }
