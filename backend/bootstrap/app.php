@@ -1,6 +1,8 @@
 <?php
 
 use App\Domain\Exceptions\DomainException;
+use App\Http\Middleware\CheckAbility;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Responses\ApiResponse;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -26,6 +28,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(ForceJsonResponse::class);
+        $middleware->alias([
+            'active.user' => EnsureUserIsActive::class,
+            'ability' => CheckAbility::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(static fn (Request $request, Throwable $e): bool => true);
