@@ -1,8 +1,11 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CompetitionController;
 use App\Http\Controllers\PermissionController;
+use App\Http\Controllers\PlayerController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\TeamController;
 use App\Http\Controllers\UserController;
 use App\Http\Responses\ApiResponse;
 use Illuminate\Support\Facades\Route;
@@ -17,6 +20,13 @@ Route::post('/auth/login', [AuthController::class, 'login']);
 Route::middleware(['auth:api', 'active.user'])->group(function (): void {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/auth/me', [AuthController::class, 'me']);
+
+    Route::get('/competitions', [CompetitionController::class, 'index'])->middleware('ability:read,Competition');
+    Route::get('/competitions/{competition_id}/import-status', [CompetitionController::class, 'importStatus'])->middleware('ability:read,Competition');
+    Route::get('/competitions/{competition_id}', [CompetitionController::class, 'show'])->middleware('ability:read,Competition');
+    Route::get('/team', [TeamController::class, 'index'])->middleware('ability:read,Team');
+    Route::get('/team/{team_id}', [TeamController::class, 'show'])->middleware('ability:read,Team');
+    Route::get('/players', [PlayerController::class, 'index'])->middleware('ability:read,Player');
 
     Route::get('/users', [UserController::class, 'index'])->middleware('ability:read,User');
     Route::post('/users', [UserController::class, 'store'])->middleware('ability:create,User');
