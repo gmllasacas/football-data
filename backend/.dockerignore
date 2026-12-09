@@ -1,0 +1,13 @@
+vendor/
+bootstrap/cache/*.php
+!bootstrap/cache/.gitignore
+storage/oauth-*.key
+storage/logs/*.log
+database/*.sqlite
+database/*.sqlite-*
+.env
+.env.*
+!.env.example
+.phpunit.result.cache
+.phpunit.cache/
+.pest/

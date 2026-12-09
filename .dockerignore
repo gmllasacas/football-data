@@ -1,0 +1,15 @@
+.git/
+backend/vendor/
+backend/bootstrap/cache/*.php
+!backend/bootstrap/cache/.gitignore
+backend/storage/oauth-*.key
+backend/storage/logs/*.log
+backend/database/*.sqlite
+backend/database/*.sqlite-*
+frontend/node_modules/
+frontend/dist/
+frontend/playwright-report/
+frontend/test-results/
+.env
+.env.*
+!.env.example

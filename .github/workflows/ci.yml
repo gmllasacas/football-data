@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master, develop]
+
+jobs:
+  backend:
+    name: Backend (PHP 8.5 + Laravel 13)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar PHP 8.5
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, pdo_sqlite, sqlite3, openssl, pcntl, zip, intl
+          coverage: none
+
+      - name: Instalar dependencias Composer
+        working-directory: backend
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Preparar entorno de pruebas
+        working-directory: backend
+        run: |
+          cp .env.example .env
+          touch database/database.sqlite
+          php artisan key:generate --no-interaction
+          php artisan passport:keys --no-interaction
+
+      - name: Validar estilo con Laravel Pint
+        working-directory: backend
+        run: ./vendor/bin/pint --test
+
+      - name: Ejecutar pruebas Pest (Unit, Feature y Acceptance)
+        working-directory: backend
+        run: ./vendor/bin/pest
+
+  frontend:
+    name: Frontend (Vue 3 + TypeScript + Vitest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependencias NPM
+        working-directory: frontend
+        run: npm ci
+
+      - name: Ejecutar ESLint
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Verificar tipos TypeScript
+        working-directory: frontend
+        run: npm run type-check
+
+      - name: Ejecutar pruebas unitarias Vitest
+        working-directory: frontend
+        run: npm run test:unit
+
+      - name: Compilar build de producción
+        working-directory: frontend
+        run: npm run build
+
+  e2e:
+    name: Pruebas E2E (Playwright)
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar PHP 8.5
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, pdo_sqlite, sqlite3, openssl, pcntl, zip, intl
+          coverage: none
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Preparar backend para E2E
+        working-directory: backend
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+          php artisan passport:keys --no-interaction
+
+      - name: Instalar dependencias e inicializar Playwright Chromium
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Ejecutar pruebas Playwright E2E
+        working-directory: frontend
+        run: npm run test:e2e
