@@ -1,7 +1,25 @@
 <script setup lang="ts">
-import HelloWorld from './components/HelloWorld.vue'
+import { useNotificationStore } from '@/stores/notifications'
+
+const notifications = useNotificationStore()
 </script>
 
 <template>
-  <HelloWorld />
+  <v-app>
+    <router-view />
+
+    <v-snackbar
+      v-model="notifications.state.visible"
+      :color="notifications.state.color"
+      location="bottom end"
+      :timeout="4500"
+    >
+      {{ notifications.state.message }}
+      <template #actions>
+        <v-btn variant="text" @click="notifications.hide()">
+          Cerrar
+        </v-btn>
+      </template>
+    </v-snackbar>
+  </v-app>
 </template>
